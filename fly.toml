@@ -1,5 +1,4 @@
-[app]
-name = "hegelian-dialectic-web"
+app = "volter-dialectic"
 primary_region = "iad"
 
 [build]
