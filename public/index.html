@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Electric Monks — Hegelian Dialectic</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a22;
+      --surface2: #22222e;
+      --border: #2e2e3e;
+      --accent: #7c6af7;
+      --accent-dim: #4a3fb0;
+      --text: #e2e2f0;
+      --text-dim: #8888aa;
+      --monk-a: #f7c76a;
+      --monk-b: #6af7c7;
+      --synth: #f76a9f;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: 'Georgia', serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+
+    .logo h1 {
+      font-size: 1.25rem;
+      font-weight: normal;
+      letter-spacing: 0.02em;
+      color: var(--text);
+    }
+
+    .logo .subtitle {
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      font-family: monospace;
+    }
+
+    .new-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: monospace;
+      transition: all 0.15s;
+    }
+    .new-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .chat-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .welcome {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    .welcome .icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    .welcome h2 {
+      font-size: 1.4rem;
+      font-weight: normal;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+
+    .welcome p {
+      color: var(--text-dim);
+      font-size: 0.95rem;
+      max-width: 520px;
+      margin: 0 auto 32px;
+      line-height: 1.7;
+    }
+
+    .starter-prompts {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .starter {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      text-align: left;
+      font-family: 'Georgia', serif;
+      color: var(--text-dim);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      transition: all 0.15s;
+    }
+    .starter:hover {
+      border-color: var(--accent-dim);
+      color: var(--text);
+      background: var(--surface2);
+    }
+
+    .msg {
+      display: flex;
+      gap: 14px;
+      max-width: 100%;
+    }
+
+    .msg.user {
+      flex-direction: row-reverse;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      margin-top: 2px;
+    }
+
+    .msg.user .avatar {
+      background: var(--accent-dim);
+    }
+
+    .msg.assistant .avatar {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+    }
+
+    .bubble {
+      max-width: calc(100% - 50px);
+      padding: 14px 18px;
+      border-radius: 12px;
+      line-height: 1.7;
+      font-size: 0.95rem;
+    }
+
+    .msg.user .bubble {
+      background: var(--accent-dim);
+      color: var(--text);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.assistant .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+      overflow-x: auto;
+    }
+
+    /* Markdown styling inside bubbles */
+    .bubble h1, .bubble h2, .bubble h3 {
+      margin: 1em 0 0.4em;
+      font-weight: normal;
+      line-height: 1.3;
+    }
+    .bubble h1 { font-size: 1.3em; color: var(--text); }
+    .bubble h2 { font-size: 1.15em; color: var(--text); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .bubble h3 { font-size: 1em; color: var(--accent); }
+    .bubble p { margin: 0.6em 0; }
+    .bubble ul, .bubble ol { padding-left: 1.4em; margin: 0.6em 0; }
+    .bubble li { margin: 0.3em 0; }
+    .bubble code {
+      background: var(--bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.88em;
+      color: var(--accent);
+    }
+    .bubble pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      margin: 0.8em 0;
+    }
+    .bubble pre code {
+      background: none;
+      padding: 0;
+      color: var(--text);
+    }
+    .bubble blockquote {
+      border-left: 3px solid var(--accent-dim);
+      padding-left: 14px;
+      color: var(--text-dim);
+      margin: 0.8em 0;
+    }
+    .bubble hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 1.2em 0;
+    }
+    .bubble strong { color: var(--text); }
+    .bubble em { color: var(--text-dim); }
+
+    /* Monk color hints */
+    .bubble :is(h2, h3)[id*="monk-a"],
+    .bubble p:has(> strong:first-child:contains("Monk A")),
+    .bubble h2:contains("Monk A"), .bubble h3:contains("Monk A") {
+      color: var(--monk-a);
+    }
+
+    .typing-indicator {
+      display: flex;
+      gap: 5px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      border-bottom-left-radius: 4px;
+      width: fit-content;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      background: var(--text-dim);
+      border-radius: 50%;
+      animation: bounce 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-6px); }
+    }
+
+    .input-area {
+      padding: 16px 24px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      flex-shrink: 0;
+    }
+
+    .input-row {
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      color: var(--text);
+      font-family: 'Georgia', serif;
+      font-size: 0.95rem;
+      resize: none;
+      outline: none;
+      line-height: 1.5;
+      min-height: 48px;
+      max-height: 200px;
+      transition: border-color 0.15s;
+    }
+    textarea:focus {
+      border-color: var(--accent-dim);
+    }
+    textarea::placeholder { color: var(--text-dim); }
+
+    button.send {
+      background: var(--accent);
+      border: none;
+      border-radius: 10px;
+      width: 48px;
+      height: 48px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    button.send:hover { background: #9d8ffb; }
+    button.send:disabled { background: var(--accent-dim); opacity: 0.5; cursor: default; }
+    button.send svg { color: white; }
+
+    .hint {
+      max-width: 860px;
+      margin: 6px auto 0;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <h1>⚡ The Electric Monks</h1>
+    <span class="subtitle">Hegelian Dialectic Engine</span>
+  </div>
+  <button class="new-btn" onclick="newSession()">New Dialectic</button>
+</header>
+
+<div class="chat-area" id="chatArea">
+  <div class="welcome" id="welcome">
+    <div class="icon">⚡⚡</div>
+    <h2>Two Monks. One Synthesis.</h2>
+    <p>Submit an idea, decision, or tension. Two Electric Monks will argue fully committed positions so you don't have to — freeing you to analyze the <em>structure</em> of the contradiction, not defend a side.</p>
+    <div class="starter-prompts">
+      <button class="starter" onclick="useStarter(this)">Should we build a monolith or microservices for our new product?</button>
+      <button class="starter" onclick="useStarter(this)">I'm torn between taking a high-paying corporate job and joining an early-stage startup.</button>
+      <button class="starter" onclick="useStarter(this)">Is open-source the right licensing model for developer tools trying to build a business?</button>
+      <button class="starter" onclick="useStarter(this)">My team wants to move fast and ship features; I think we need to slow down and fix technical debt first.</button>
+    </div>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-row">
+    <textarea
+      id="input"
+      placeholder="What are you wrestling with?"
+      rows="1"
+      onkeydown="handleKey(event)"
+      oninput="autoResize(this)"
+    ></textarea>
+    <button class="send" id="sendBtn" onclick="send()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"></line>
+        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+      </svg>
+    </button>
+  </div>
+  <div class="hint">Enter to send · Shift+Enter for newline · Opus 4.6</div>
+</div>
+
+<script>
+  const sessionId = crypto.randomUUID();
+  let streaming = false;
+  let currentBubble = null;
+  let currentContent = '';
+
+  marked.setOptions({ breaks: true });
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 200) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      send();
+    }
+  }
+
+  function useStarter(btn) {
+    const input = document.getElementById('input');
+    input.value = btn.textContent;
+    autoResize(input);
+    input.focus();
+  }
+
+  function hideWelcome() {
+    const w = document.getElementById('welcome');
+    if (w) w.remove();
+  }
+
+  function addMessage(role, content) {
+    hideWelcome();
+    const area = document.getElementById('chatArea');
+    const msg = document.createElement('div');
+    msg.className = `msg ${role}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = role === 'user' ? '👤' : '⚡';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+
+    if (role === 'user') {
+      bubble.textContent = content;
+    } else {
+      bubble.innerHTML = marked.parse(content);
+    }
+
+    msg.appendChild(avatar);
+    msg.appendChild(bubble);
+    area.appendChild(msg);
+    area.scrollTop = area.scrollHeight;
+
+    return bubble;
+  }
+
+  function addTypingIndicator() {
+    const area = document.getElementById('chatArea');
+    const msg = document.createElement('div');
+    msg.className = 'msg assistant';
+    msg.id = 'typing';
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = '⚡';
+
+    const indicator = document.createElement('div');
+    indicator.className = 'typing-indicator';
+    indicator.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+
+    msg.appendChild(avatar);
+    msg.appendChild(indicator);
+    area.appendChild(msg);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  function removeTypingIndicator() {
+    document.getElementById('typing')?.remove();
+  }
+
+  async function send() {
+    if (streaming) return;
+    const input = document.getElementById('input');
+    const message = input.value.trim();
+    if (!message) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    document.getElementById('sendBtn').disabled = true;
+    streaming = true;
+
+    addMessage('user', message);
+    addTypingIndicator();
+
+    try {
+      const response = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, sessionId }),
+      });
+
+      if (!response.ok) throw new Error('Server error');
+
+      removeTypingIndicator();
+      hideWelcome();
+
+      const area = document.getElementById('chatArea');
+      const msg = document.createElement('div');
+      msg.className = 'msg assistant';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'avatar';
+      avatar.textContent = '⚡';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      msg.appendChild(avatar);
+      msg.appendChild(bubble);
+      area.appendChild(msg);
+
+      currentBubble = bubble;
+      currentContent = '';
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop();
+
+        for (const line of lines) {
+          if (!line.startsWith('data: ')) continue;
+          const data = JSON.parse(line.slice(6));
+
+          if (data.error) {
+            bubble.innerHTML += `<p style="color:#f76a9f">Error: ${data.error}</p>`;
+          } else if (data.text) {
+            currentContent += data.text;
+            bubble.innerHTML = marked.parse(currentContent);
+            area.scrollTop = area.scrollHeight;
+          }
+        }
+      }
+    } catch (err) {
+      removeTypingIndicator();
+      addMessage('assistant', `**Error:** ${err.message}. Please try again.`);
+    }
+
+    streaming = false;
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('input').focus();
+  }
+
+  function newSession() {
+    fetch(`/session/${sessionId}`, { method: 'DELETE' }).catch(() => {});
+    location.reload();
+  }
+</script>
+</body>
+</html>
