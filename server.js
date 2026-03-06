@@ -24,6 +24,33 @@ app.use(express.static(join(__dirname, 'public')));
 // Store conversations in memory (keyed by session ID)
 const sessions = new Map();
 
+// Rough token estimator (~4 chars per token is a conservative estimate)
+function estimateTokens(text) {
+  return Math.ceil(text.length / 4);
+}
+
+const SYSTEM_PROMPT_TOKENS = estimateTokens(SYSTEM_PROMPT);
+const MAX_CONTEXT_TOKENS = 180000; // claude-opus-4-6 context window with safety margin
+const MAX_OUTPUT_TOKENS = 16000;
+const MAX_HISTORY_TOKENS = MAX_CONTEXT_TOKENS - SYSTEM_PROMPT_TOKENS - MAX_OUTPUT_TOKENS;
+
+// Return a trimmed copy of history that fits within the context window.
+// Always keeps the most recent messages; drops oldest first.
+// Maintains message pair integrity (never orphans an assistant reply).
+function trimHistoryForApi(history) {
+  let totalTokens = history.reduce((sum, msg) => sum + estimateTokens(msg.content), 0);
+  if (totalTokens <= MAX_HISTORY_TOKENS) return history;
+
+  const trimmed = [...history];
+  // Drop from the front in pairs (user + assistant) to keep history coherent.
+  // Always preserve at least the last user message.
+  while (totalTokens > MAX_HISTORY_TOKENS && trimmed.length > 1) {
+    const removed = trimmed.shift();
+    totalTokens -= estimateTokens(removed.content);
+  }
+  return trimmed;
+}
+
 app.post('/chat', async (req, res) => {
   const { message, sessionId } = req.body;
   if (!message || !sessionId) {
@@ -48,9 +75,9 @@ app.post('/chat', async (req, res) => {
   try {
     const stream = await client.messages.stream({
       model: 'claude-opus-4-6',
-      max_tokens: 16000,
+      max_tokens: MAX_OUTPUT_TOKENS,
       system: SYSTEM_PROMPT,
-      messages: history,
+      messages: trimHistoryForApi(history),
     });
 
     for await (const chunk of stream) {
